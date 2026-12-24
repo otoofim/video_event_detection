@@ -26,9 +26,10 @@ flowchart TB
   M --> E[Events JSON]
 ```
 
-> **Status:** all code, tests and CI config are written and the unit tests pass, but no model has
-> been trained and no extracted features have been checked against the dataset. The results
-> table below is a template, not measured results.
+> **Status:** models have been trained on the dataset's precomputed features; see
+> [Results](#results) and `visualisation/experiment_report.ipynb`. Event detection is weak (best
+> test AUROC 0.69, mean event F1 about 0.14), so this is a study, not a usable detector. The
+> feature extractor for new video has not been checked against the dataset.
 
 ## Data
 
@@ -172,15 +173,20 @@ TVL1 on a GPU (or a faster flow method, once verified) is the obvious next step.
 | `data/scripts/` | LoL-V2T downloader |
 | `notebooks/eda.ipynb` | exploratory analysis of the annotations and the keyword rules |
 
-## Results (to fill after running)
+## Results
 
-| Model | Metric (LoL-V2T test split, weak labels) | Value |
-|---|---|---|
-| Variational U-Net | event F1 per type (+-3 s) | _not run_ |
-| Variational U-Net | mean sampled std, correct vs wrong steps | _not run_ |
-| U-Net, no variational parts | event F1 per type (+-3 s) | _not run_ |
-| Dilated conv net | event F1 per type (+-3 s) | _not run_ |
-| Preprocessing | cosine similarity to shipped features | _not run_ |
+LoL-V2T test split, weak caption-derived labels, events matched within 3 s. Models with different
+label offsets are scored against different labels, so compare event F1 only within an offset.
+
+| Model | Label offset | Mean AUROC | Event F1: kill / objective / teamfight | Mean event F1 |
+|---|---|---|---|---|
+| Variational U-Net | 0 s | 0.555 | 0.134 / 0.143 / 0.093 | 0.123 |
+| U-Net, no variational parts | 0 s | 0.563 | 0.119 / 0.161 / 0.119 | 0.133 |
+| Dilated conv net | +6 s | 0.675 | 0.142 / 0.148 / 0.094 | 0.128 |
+| BiGRU (best on validation) | +6 s | 0.693 | 0.131 / 0.170 / 0.112 | 0.138 |
+
+Not run: sampled uncertainty on correct against wrong steps, and the extractor's cosine
+similarity to the shipped features.
 
 ## Limitations and next steps
 
@@ -188,5 +194,7 @@ TVL1 on a GPU (or a faster flow method, once verified) is the obvious next step.
   evaluation.
 - The extractor has not yet been checked against the shipped features, and the dataset's scene
   filter cannot be reproduced.
-- Training and feature extraction need a stronger machine than the development box.
+- The BiGRU is bidirectional: it reads future steps, so it cannot be used on a live stream.
+- On CPU, preprocessing takes about 5.7 s per second of video, so the pipeline is not real-time.
+- Feature extraction needs a stronger machine than the development box.
 - No irregular-play detection (LoL-V2T has no such labels); `bbox` is never filled.
