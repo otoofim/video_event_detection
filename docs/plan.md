@@ -1,9 +1,10 @@
 # Plan: reproducible feature extraction and a variational U-Net detector
 
-Status: implemented in code (Steps 0-5); nothing trained, and the extractor's acceptance check
-has not been run. Step 0's findings are in `feature_extraction.md` and corrected the diagram
-below (13-frame step, ActivityNet checkpoints, scene chunking). Supersedes the earlier two-model
-design (detector + temporal `PhaseNet`).
+Status: implemented (Steps 0-5) and models trained; results are in
+`visualisation/experiment_report.ipynb`. The extractor's acceptance check has not been run. Step
+0's findings are in `feature_extraction.md` and corrected the diagram below (13-frame step,
+ActivityNet checkpoints, scene chunking). Supersedes the earlier two-model design (detector +
+temporal `PhaseNet`).
 
 ## Goals
 
@@ -143,5 +144,5 @@ Delete `temporal/`, `PhaseNet`, the `/analyze` phase output and the temporal mic
 
 ## Constraints
 
-Nothing here has been run, and the GPU paths are untested. Training and feature extraction need a
+This plan was written before training; some GPU paths (extraction, serving) are untested. Training and feature extraction need a
 stronger machine than the development box.
